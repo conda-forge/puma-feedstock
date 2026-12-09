@@ -1,8 +1,8 @@
 diff --git a/cpp/CMakeLists.txt b/cpp/CMakeLists.txt
-index 25d544f..83cb7c8 100644
+index 47a983d..f374c57 100644
 --- a/cpp/CMakeLists.txt
 +++ b/cpp/CMakeLists.txt
-@@ -15,7 +15,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+@@ -14,7 +14,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
  set(CMAKE_CXX_EXTENSIONS OFF)
  
  # set cxx flags
@@ -18,21 +18,21 @@ index 25d544f..83cb7c8 100644
 +    # takes the standard-library path.
 +    add_definitions(-DMAC)
 +elseif(APPLE)
-     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Xpreprocessor -fopenmp -Wno-format -Wno-literal-conversion -Wno-register -Wno-return-type")
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Xpreprocessor -fopenmp -Wno-format -Wno-literal-conversion -Wno-return-type")
      add_definitions(-DMAC) # preprocessor directive
  elseif(UNIX)
 @@ -56,7 +66,14 @@ add_library(PuMA SHARED ${SOURCES})
  set_target_properties(PuMA PROPERTIES PUBLIC_HEADER "${HEADERS}")
  
  # Dependencies
--SET(DEP_LIBS "-ldl -L${CONDA_PREFIX}/lib -ltiff -lfftw3_threads -lfftw3")
+-SET(DEP_LIBS "-ldl -ltiff -lfftw3_threads -lfftw3")
 +if(WIN32)
 +    # fftw on Windows carries its threads API inside fftw3 itself.
 +    find_library(PUMA_TIFF_LIBRARY tiff HINTS ${CONDA_PREFIX}/lib REQUIRED)
 +    find_library(PUMA_FFTW3_LIBRARY fftw3 HINTS ${CONDA_PREFIX}/lib REQUIRED)
 +    SET(DEP_LIBS ${PUMA_TIFF_LIBRARY} ${PUMA_FFTW3_LIBRARY})
 +else()
-+    SET(DEP_LIBS "-ldl -L${CONDA_PREFIX}/lib -ltiff -lfftw3_threads -lfftw3")
++    SET(DEP_LIBS "-ldl -ltiff -lfftw3_threads -lfftw3")
 +endif()
  if(APPLE)
      SET(DEP_LIBS "${DEP_LIBS} -lomp")
@@ -47,12 +47,12 @@ index 25d544f..83cb7c8 100644
          PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_PREFIX}/include)
  
 diff --git a/cpp/src/export/STL/export_STL_helper.cpp b/cpp/src/export/STL/export_STL_helper.cpp
-index 2be8132..8af2a45 100644
+index e916455..fbad3de 100644
 --- a/cpp/src/export/STL/export_STL_helper.cpp
 +++ b/cpp/src/export/STL/export_STL_helper.cpp
-@@ -11,7 +11,7 @@ bool Export_STL_helper::writeSTL(std::vector<puma::Triangle<float> > *Triangles,
- 
-     int ntris = Triangles->size();
+@@ -14,7 +14,7 @@ bool Export_STL_helper::writeSTL(std::vector<puma::Triangle<float> > *Triangles,
+         if(!zeroArea(Triangle)) ntris++;
+     }
  
 -    int fout=open(outfile.c_str(),O_WRONLY|O_TRUNC|O_CREAT,0644);
 +    int fout=open(outfile.c_str(),O_WRONLY|O_TRUNC|O_CREAT|PUMA_O_BINARY,PUMA_CREAT_MODE);
@@ -60,7 +60,7 @@ index 2be8132..8af2a45 100644
      if( fout == -1 ) {
          return false;
 diff --git a/cpp/src/export/STL/fio.h b/cpp/src/export/STL/fio.h
-index 00865b1..4641e91 100644
+index 7372e99..a4110ab 100644
 --- a/cpp/src/export/STL/fio.h
 +++ b/cpp/src/export/STL/fio.h
 @@ -5,11 +5,12 @@
@@ -167,10 +167,10 @@ index 00865b1..4641e91 100644
  
  }
 diff --git a/cpp/src/export/STL/ostr.h b/cpp/src/export/STL/ostr.h
-index 3666ece..8fa0315 100644
+index 1bd8159..1008790 100644
 --- a/cpp/src/export/STL/ostr.h
 +++ b/cpp/src/export/STL/ostr.h
-@@ -11,11 +11,9 @@
+@@ -10,11 +10,9 @@
  #include <set>
  #include <deque>
  #include <cmath>
@@ -197,40 +197,8 @@ index b5f7e64..6189c96 100644
  #include <stdexcept>   // std::runtime_error
  #include <cstring>    // memcpy()
  #include <vector>
-diff --git a/cpp/src/export/binary/export_bin.cpp b/cpp/src/export/binary/export_bin.cpp
-index fa62edf..5c686a9 100644
---- a/cpp/src/export/binary/export_bin.cpp
-+++ b/cpp/src/export/binary/export_bin.cpp
-@@ -1,5 +1,7 @@
- #include "export_bin.h"
- 
-+#include <vector>
-+
- 
- bool puma::export_bin(Workspace *work, const std::string& fileName) {
-     Export_bin<short> exporter(&(work->matrix),fileName);
-@@ -75,7 +77,8 @@ template<class T> bool Export_bin<T>::exportHelper() {
- 
-     FILE *file;
-     int n = fileName.length();
--    char fileName_char_array[n + 1];
-+    std::vector<char> fileName_char_buffer(n + 16);
-+    char *fileName_char_array = fileName_char_buffer.data();
-     strcpy(fileName_char_array, (fileName+".puma").c_str());
-     file = fopen(fileName_char_array,"w");
- 
-@@ -182,7 +185,8 @@ bool Export_bin_MatrixVec3::exportHelper() {
- 
-     FILE *file;
-     int n = fileName.length();
--    char fileName_char_array[n + 1];
-+    std::vector<char> fileName_char_buffer(n + 16);
-+    char *fileName_char_array = fileName_char_buffer.data();
-     strcpy(fileName_char_array, (fileName+".puma").c_str());
-     file = fopen(fileName_char_array,"w");
- 
 diff --git a/cpp/src/export/vtk/export_vtk.cpp b/cpp/src/export/vtk/export_vtk.cpp
-index b675e1b..fe0e14a 100644
+index 7f2d7d7..886cc87 100644
 --- a/cpp/src/export/vtk/export_vtk.cpp
 +++ b/cpp/src/export/vtk/export_vtk.cpp
 @@ -1,5 +1,7 @@
@@ -241,7 +209,7 @@ index b675e1b..fe0e14a 100644
  
  bool puma::export_vtk(puma::Matrix<double> *matrix, const std::string& fileName, char fileType, bool unstructured, int numThreads) {
      Export_vtk_Matrix<double> exporter(matrix,fileName,fileType,unstructured,numThreads);
-@@ -92,7 +94,8 @@ template<class T> bool Export_vtk_Matrix<T>::exportHelper() {
+@@ -87,7 +89,8 @@ template<class T> bool Export_vtk_Matrix<T>::exportHelper() {
      char s[256];
      FILE *file;
      int n = fileName.length();
@@ -249,9 +217,9 @@ index b675e1b..fe0e14a 100644
 +    std::vector<char> fileName_char_buffer(n + 16);
 +    char *fileName_char_array = fileName_char_buffer.data();
      strcpy(fileName_char_array, (fileName).c_str());
-     file = fopen(fileName_char_array,"w");
+     file = fopen(fileName_char_array,"wb");
      if (file != nullptr) {
-@@ -291,7 +294,8 @@ bool Export_vtk_MatVec3::exportHelper() {
+@@ -285,7 +288,8 @@ bool Export_vtk_MatVec3::exportHelper() {
      char s[256];
      FILE *file;
      int n = fileName.length();
@@ -259,9 +227,9 @@ index b675e1b..fe0e14a 100644
 +    std::vector<char> fileName_char_buffer(n + 16);
 +    char *fileName_char_array = fileName_char_buffer.data();
      strcpy(fileName_char_array, (fileName).c_str());
-     file = fopen(fileName_char_array,"w");
+     file = fopen(fileName_char_array,"wb");
      if (file != nullptr) {
-@@ -496,7 +500,8 @@ bool Export_vtk_Workspace::exportHelper() {
+@@ -489,7 +493,8 @@ bool Export_vtk_Workspace::exportHelper() {
      char s[256];
      FILE *file;
      int n = fileName.length();
@@ -269,43 +237,13 @@ index b675e1b..fe0e14a 100644
 +    std::vector<char> fileName_char_buffer(n + 16);
 +    char *fileName_char_array = fileName_char_buffer.data();
      strcpy(fileName_char_array, (fileName).c_str());
-     file = fopen(fileName_char_array,"w");
+     file = fopen(fileName_char_array,"wb");
      if (file != nullptr) {
-diff --git a/cpp/src/filter/median/medianfilter3d.cpp b/cpp/src/filter/median/medianfilter3d.cpp
-index 9278053..8020838 100644
---- a/cpp/src/filter/median/medianfilter3d.cpp
-+++ b/cpp/src/filter/median/medianfilter3d.cpp
-@@ -1,5 +1,7 @@
- #include "medianfilter3d.h"
- 
-+#include <vector>
-+
- 
- bool puma::filter_Median3D(Workspace *work, int window_radius, int numThreads) {
- 
-@@ -185,7 +187,7 @@ short MedianFilter3D::medianValue(long x, long y, long z) {
-     int zSize = zEnd - zStart + 1;
- 
-     // creating an array that will store all of the values in the window
--    short totalValues[xSize * ySize * zSize];
-+    std::vector<short> totalValues(xSize * ySize * zSize);
- 
-     //iterating through the window and adding all the elements into the totalValues
-     for( long i=xStart; i<=xEnd; i++ ) {
-@@ -197,7 +199,7 @@ short MedianFilter3D::medianValue(long x, long y, long z) {
-     }
- 
-     //computing the median value of the window elements
--    short median = getMedian(totalValues, xSize*ySize*zSize);
-+    short median = getMedian(totalValues.data(), xSize*ySize*zSize);
- 
-     return median;
- }
 diff --git a/cpp/src/import/3D_Tiff/import_3DTiff.cpp b/cpp/src/import/3D_Tiff/import_3DTiff.cpp
-index abb4990..6e26f39 100644
+index c18ad1c..7a8fec9 100644
 --- a/cpp/src/import/3D_Tiff/import_3DTiff.cpp
 +++ b/cpp/src/import/3D_Tiff/import_3DTiff.cpp
-@@ -12,6 +12,11 @@ bool puma::import_3DTiff(Workspace *work, std::string fileName, int xMin, int xM
+@@ -149,6 +149,11 @@ bool puma::readTiffLayout(const std::string& fileName, TiffLayout *layout, std::
  }
  
  
@@ -317,7 +255,7 @@ index abb4990..6e26f39 100644
  std::string exec(const char* cmd) {
      char buffer[128];
      std::string result = "";
-@@ -31,9 +36,11 @@ std::string exec(const char* cmd) {
+@@ -168,9 +173,11 @@ std::string exec(const char* cmd) {
  
  std::string puma::path_to_example_file(std::string example_filename){
  
@@ -331,68 +269,21 @@ index abb4990..6e26f39 100644
  
      std::string out = exec(command.c_str());
  
-diff --git a/cpp/src/import/3D_Tiff/import_3DTiff_Workspace.cpp b/cpp/src/import/3D_Tiff/import_3DTiff_Workspace.cpp
-index ad636f3..28b2d10 100644
---- a/cpp/src/import/3D_Tiff/import_3DTiff_Workspace.cpp
-+++ b/cpp/src/import/3D_Tiff/import_3DTiff_Workspace.cpp
-@@ -59,8 +59,8 @@ bool Import_3DTiff_Workspace::import() {
- }
- 
- bool Import_3DTiff_Workspace::sizeOfDomain() {
--    uint32 bitsPerSample = 0;
--    uint16 rgb_check;
-+    uint32_t bitsPerSample = 0;
-+    uint16_t rgb_check;
- 
-     TIFF* input_Image;
-     TIFFSetWarningHandler(nullptr);
 diff --git a/cpp/src/import/3D_Tiff/import_3DTiff_Workspace.h b/cpp/src/import/3D_Tiff/import_3DTiff_Workspace.h
-index be46f32..49c3ca2 100644
+index 81313f5..4aaec0d 100644
 --- a/cpp/src/import/3D_Tiff/import_3DTiff_Workspace.h
 +++ b/cpp/src/import/3D_Tiff/import_3DTiff_Workspace.h
-@@ -32,7 +32,7 @@ private:
+@@ -41,7 +41,7 @@ private:
      int Y{};
      int Z{};
      std::string fileName;
 -    uint32 numThreads;
 +    uint32_t numThreads;
+     puma::TiffLayout layout;
+     std::string layoutError;
      bool sizeOfDomain();
-     bool importHelper();
- 
-diff --git a/cpp/src/import/binary/import_bin.cpp b/cpp/src/import/binary/import_bin.cpp
-index 4c52bf7..2d51645 100644
---- a/cpp/src/import/binary/import_bin.cpp
-+++ b/cpp/src/import/binary/import_bin.cpp
-@@ -1,5 +1,7 @@
- #include "import_bin.h"
- 
-+#include <vector>
-+
- #include <utility>
- 
- 
-@@ -74,7 +76,8 @@ template<class T> bool Import_bin<T>::importHelper() {
- 
-     FILE *pfile;
-     int n = fileName.length();
--    char fileName_char_array[n + 1];
-+    std::vector<char> fileName_char_buffer(n + 16);
-+    char *fileName_char_array = fileName_char_buffer.data();
-     strcpy(fileName_char_array, fileName.c_str());
-     pfile = fopen(fileName_char_array,"rb");
- 
-@@ -199,7 +202,8 @@ bool Import_bin_MatrixVec3::importHelper() {
- 
-     FILE *pfile;
-     int n = fileName.length();
--    char fileName_char_array[n + 1];
-+    std::vector<char> fileName_char_buffer(n + 16);
-+    char *fileName_char_array = fileName_char_buffer.data();
-     strcpy(fileName_char_array, fileName.c_str());
-     pfile = fopen(fileName_char_array,"rb");
- 
 diff --git a/cpp/src/materialproperties/orientation/raycasting/raycasting.cpp b/cpp/src/materialproperties/orientation/raycasting/raycasting.cpp
-index 96f2e77..5041792 100644
+index 3580e15..8f623b6 100644
 --- a/cpp/src/materialproperties/orientation/raycasting/raycasting.cpp
 +++ b/cpp/src/materialproperties/orientation/raycasting/raycasting.cpp
 @@ -1,5 +1,7 @@
@@ -401,18 +292,9 @@ index 96f2e77..5041792 100644
 +#include <limits>
 +
  
- ////// PARTICLE METHOD //////
+ ////// RAY CASTING METHOD //////
  
-@@ -196,7 +198,7 @@ void RayCasting::assignWalkersDirection(){
-     std::vector<int> maxAngle(sphericalWalkers[0].size(),0);
- 
- #pragma omp parallel for
--    for(unsigned int i=0;i<sphericalWalkers[0].size();i++) {
-+    for(int i=0;i<(int)sphericalWalkers[0].size();i++) {
-         for(unsigned int j=0;j<sphericalWalkers[0].size();j++) {
-             double theta = acos(sphericalWalkers[0][i].dir.x * sphericalWalkers[0][j].dir.x + sphericalWalkers[0][i].dir.y * sphericalWalkers[0][j].dir.y + sphericalWalkers[0][i].dir.z * sphericalWalkers[0][j].dir.z) * (180./M_PI);
-             double phi = acos(sphericalWalkers[0][i].dir.x * (-sphericalWalkers[0][j].dir.x) + sphericalWalkers[0][i].dir.y * (-sphericalWalkers[0][j].dir.y) + sphericalWalkers[0][i].dir.z * (-sphericalWalkers[0][j].dir.z)) * (180./M_PI);
-@@ -427,9 +429,9 @@ std::vector<double> RayCasting::nextEdgeIntersection(int i, int ind){
+@@ -408,9 +410,9 @@ std::vector<double> RayCasting::nextEdgeIntersection(int i, int ind){
      tZ = (nZ-sphericalWalkers[ind][i].pos.z)/sphericalWalkers[ind][i].dir.z; // time to get to z wall
  
      // For the cases in which the angle is exactly 0 (preventing Inf or Nan)
@@ -426,7 +308,7 @@ index 96f2e77..5041792 100644
      // Step 3: Setting the next position of the sphericalWalker based on the nearest interface
      if(tX<=tY && tX<=tZ){ // if the x wall is the closest
 diff --git a/cpp/src/utilities/logger/logger.cpp b/cpp/src/utilities/logger/logger.cpp
-index 5136d62..14f5601 100644
+index 0b2b87c..a80e551 100644
 --- a/cpp/src/utilities/logger/logger.cpp
 +++ b/cpp/src/utilities/logger/logger.cpp
 @@ -1,5 +1,9 @@
@@ -439,7 +321,7 @@ index 5136d62..14f5601 100644
  
  puma::Logger::Logger() {
      log="";
-@@ -102,6 +106,17 @@ bool puma::Logger::generateDirectory(std::string directoryPath) {
+@@ -100,6 +104,17 @@ bool puma::Logger::generateDirectory(std::string directoryPath) {
          return true;
      }
  
@@ -457,7 +339,7 @@ index 5136d62..14f5601 100644
      int dir_err;
  
      std::string str = "mkdir -p ";
-@@ -114,6 +129,7 @@ bool puma::Logger::generateDirectory(std::string directoryPath) {
+@@ -112,6 +127,7 @@ bool puma::Logger::generateDirectory(std::string directoryPath) {
          return false;
      }
      return true;
@@ -479,7 +361,7 @@ index 4e0a12f..3df7f4d 100644
  
  
 diff --git a/cpp/src/utilities/primitives/pstring.h b/cpp/src/utilities/primitives/pstring.h
-index 3d2fdc5..bf95c38 100644
+index 1a6805c..0eb6113 100644
 --- a/cpp/src/utilities/primitives/pstring.h
 +++ b/cpp/src/utilities/primitives/pstring.h
 @@ -10,7 +10,7 @@
@@ -589,9 +471,11 @@ index ef66975..feb6865 100644
  #include <ctime>
  
  
+diff --git a/gui/build/pumaGUI.pro b/gui/build/pumaGUI.pro
+index 976212d..2347ecc 100644
 --- a/gui/build/pumaGUI.pro
 +++ b/gui/build/pumaGUI.pro
-@@ -12,7 +12,13 @@
+@@ -12,7 +12,13 @@ INCLUDEPATH += $${BUILD_PREFIX}/include
  INCLUDEPATH += $${BUILD_PREFIX}/include/eigen3/Eigen
  INCLUDEPATH += $${INSTALL_PREFIX}/include
  
@@ -606,8 +490,8 @@ index ef66975..feb6865 100644
  mac{LIBS += -lomp}
  unix:!macx {LIBS += -lgomp}
  LIBS += -L$${INSTALL_PREFIX}/lib -lPuMA
-@@ -28,44 +34,46 @@
- unix:QMAKE_CXXFLAGS += -fsigned-char
+@@ -22,44 +28,46 @@ CONFIG += c++17
+ macx: QMAKE_LIBS_OPENGL = -framework OpenGL
  
  
 +# Bare wildcards in these lists are left unexpanded by qmake on Windows

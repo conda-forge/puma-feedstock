@@ -1,8 +1,6 @@
 #!/bin/bash
 set -e  # exit when any command fails
 
-export CXXFLAGS="${CXXFLAGS-} -D_LIBCPP_ENABLE_CXX17_REMOVED_FEATURES"
-
 echo -e "\n### INSTALLING PuMA C++ library ###\n"
 cd install 
 mkdir -p cmake-build-release
