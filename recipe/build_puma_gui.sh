@@ -4,7 +4,7 @@ set -e  # exit when any command fails
 export CXXFLAGS="${CXXFLAGS-} -D_LIBCPP_ENABLE_CXX17_REMOVED_FEATURES"
 
 echo -e "\n### INSTALLING PuMA GUI ###\n"
-# The C++ library the GUI links against comes from the puma package in the host
+# The C++ library the GUI links against comes from the libpuma package in the host
 # environment, so BUILD_PREFIX and INSTALL_PREFIX both point at the prefix.
 # Replace the vendored QCustomPlot 2.0.0, which predates Qt 6, with the 2.1.1
 # release the recipe fetches as a second source.
