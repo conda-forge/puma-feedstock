@@ -18,7 +18,10 @@ if [ "${PUMA_LICENSE_FAMILY}" = "gpl" ]; then
     # TexGen predates C++11 and still derives functors from std::binary_function,
     # which C++17 removed. Its CMakeLists requests no standard at all, so without
     # this it inherits the compiler default and fails to compile against libc++.
+    # It also declares CMake 2.4, which CMake 4 configures only with a policy
+    # minimum of 3.5.
     cmake ${CMAKE_ARGS} -D BUILD_PYTHON_INTERFACE=ON \
+          -D CMAKE_POLICY_VERSION_MINIMUM=3.5 \
           -D CMAKE_CXX_STANDARD=14 \
           -D CMAKE_CXX_STANDARD_REQUIRED=ON \
           -D CMAKE_CXX_EXTENSIONS=OFF \
@@ -40,6 +43,6 @@ fi
 
 echo -e "\n### INSTALLING pumapy ###\n"
 cd "$SRC_DIR"
-$PYTHON setup.py install --single-version-externally-managed --record=record.txt
+$PYTHON -m pip install . --no-deps --no-build-isolation -vv
 
 echo -e "\n### END OF INSTALLATION ###\n"

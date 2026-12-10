@@ -1,8 +1,8 @@
 schema_version: 1
 
 context:
-  version: "3.2.2"
-  build: 6
+  version: "3.3.0"
+  build: 0
 
 recipe:
   name: puma-split
@@ -10,27 +10,8 @@ recipe:
 
 source:
   - url: https://github.com/nasa/puma/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 25308c057b36a7d394a58f3b16ede621ba739b5c504e51c069edc913f086ad7d
+    sha256: 3524b2b9f5eff84ba2207e72682f40fa4cb7fb4a835970ad26231d97973fd24a
     patches:
-      # Cython's numpy.pxd dropped int_t, so the three .pyx files that declare
-      # "ctypedef np.int_t DTYPE_t" no longer cythonize. intp_t is the indexing
-      # type these arrays actually hold.
-      - patches/numpy2-compatibility.patch
-      # PuMA asks for --std=c++0x, which is C++11. Eigen 3.4 needs C++14 and
-      # Eigen 5 needs C++17, so the library is compiled at C++17 instead. That
-      # also means swapit.h can no longer declare its locals "register", which
-      # C++17 removed: gcc only warns, but clang rejects it, and the header is
-      # installed into the prefix, so it broke the GUI build and would break any
-      # consumer compiling against libpuma.
-      - patches/cxx17-standard.patch
-      # ostr.h, which libpuma installs, adds its own clamp() to namespace std.
-      # C++17 has std::clamp, and Qt 6 calls it, so every GUI file that includes
-      # both failed with an ambiguous call. Nothing in PuMA uses the copy.
-      - patches/std-clamp.patch
-      # The marching cubes lookup tables store -1 in plain char arrays, which
-      # is a narrowing error where char is unsigned, as on aarch64. The library
-      # and the GUI are compiled with -fsigned-char instead.
-      - patches/signed-char.patch
       # Lets the library and the GUI compile with MSVC: a compat header for the
       # few POSIX names in use, binary-mode file I/O for STL export, and Windows
       # branches in the cmake and qmake projects.
@@ -40,14 +21,6 @@ source:
       # host environment, so that link has nothing to find. An extension module
       # should not link it on unix in the first place.
       - patches/texgen-no-libpython.patch
-  # PuMA vendors QCustomPlot 2.0.0, which predates Qt 6. 2.1.1 is a drop-in
-  # replacement that builds against Qt 6. rattler-build refuses to unpack one
-  # source over another, so it lands next to the tree and the GUI build script
-  # copies it over the vendored files. The license is unchanged
-  # (GPL-3.0-or-later).
-  - url: https://www.qcustomplot.com/release/2.1.1/QCustomPlot-source.tar.gz
-    sha256: 5e2d22dec779db8f01f357cbdb25e54fbcf971adaee75eae8d7ad2444487182f
-    target_directory: qcustomplot-2.1.1
 
 build:
   number: ${{ build + 100 * (microarch_level | default("1") | int - 1) }}
@@ -71,21 +44,52 @@ outputs:
           then: libgomp
         - if: osx
           then: llvm-openmp
-        - cmake <4
+        - cmake
         - if: unix
           then: make
           else: ninja
       host:
-        - eigen
+        # eigen-abi-devel takes its ABI profile from the microarch level in
+        # host, which has to be the one the build compiles for.
+        - if: unix and x86_64
+          then: x86_64-microarch-level ==${{ microarch_level }}
+        - eigen-abi-devel
         - fftw
         - libtiff
+      run:
+        # The installed headers include Eigen's, so programs built against the
+        # library need them too, with the ABI the library was built with.
+        - eigen-abi-devel
     tests:
       - script:
           - pumaX_testing 1
+      # Builds and runs the C++ tutorial example against the installed headers
+      # and library, as the tutorial does. Its CMake file links POSIX libraries,
+      # so Windows is left out.
+      - if: unix
+        then:
+          - script:
+              - cmake -S tutorials/cpp/init_project -B build -D CONDA_PREFIX="${PREFIX}"
+              - cmake --build build
+              - ./build/puma_project
+            requirements:
+              run:
+                - ${{ compiler('cxx') }}
+                - ${{ stdlib('c') }}
+                - cmake
+                - make
+            files:
+              source:
+                - tutorials/cpp/init_project/
     about:
       license: NASA-1.3
       license_file: LICENSE.txt
       summary: PuMA C++ library.
+      description: |
+        PuMA (Porous Microstructure Analysis) computes effective material properties
+        of porous media on 3D microstructures, imported from X-ray micro-CT or generated.
+        libpuma is PuMA's C++ library, with its headers and the pumaX_testing test program.
+        Overview and citation: https://github.com/nasa/puma
 
   # pumapy links nothing from libPuMA, so it carries the python variants on its
   # own. It is built once per license family: the gpl build bundles TexGen, the
@@ -125,19 +129,20 @@ outputs:
         # Only TexGen needs these, so the default build does without them.
         - if: license_family == "gpl" and not win
           then:
-            - cmake <4
+            - cmake
             - make
             - swig
       host:
         - python
-        - cython
+        - cython >=3.0.10
         - pip
         - setuptools
         - numpy
       run:
         - python
-        - scipy >=1.11,<2
-        - scikit-image >=0.17
+        - scipy >=1.14,<2
+        - scikit-image >=0.22
+        - tifffile
         - matplotlib-base
         - pyvista >=0.46.5
         - vtk
@@ -164,14 +169,20 @@ outputs:
         - if: license_family == "gpl"
           then: install/TexGen/LICENSE.txt
       summary: ${{ "The pumapy python package, with the GPL TexGen bindings." if license_family == "gpl" else "The pumapy python package." }}
+      description: |
+        PuMA (Porous Microstructure Analysis) computes effective material properties
+        of porous media on 3D microstructures, imported from X-ray micro-CT or generated.
+        pumapy is PuMA's Python package, independent of the C++ library. On Linux and
+        macOS its gpl build adds TexGen, for woven microstructures.
+        Overview and citation: https://github.com/nasa/puma
 
   # The GUI is a separate qmake build that links against the libPuMA installed
   # by the libpuma output, so libpuma is a host dependency rather than a shared
   # build step. Qt therefore only ever reaches this output.
   - package:
-      name: puma
+      name: puma-gui
     build:
-      script: build_puma
+      script: build_puma_gui
     requirements:
       build:
         - if: unix and x86_64
@@ -187,18 +198,17 @@ outputs:
         - if: unix
           then: make
       host:
+        - if: unix and x86_64
+          then: x86_64-microarch-level ==${{ microarch_level }}
         - if: linux
           then:
             - xorg-libxfixes
             - libgl-devel
-            # Qt 6 links libOpenGL directly, not only libGL.
-            - libopengl-devel
         - ${{ pin_subpackage('libpuma', exact=True) }}
-        - eigen
+        - eigen-abi-devel
         - fftw
         - libtiff
         - qt6-main
-        - qt6-3d
       run:
         - ${{ pin_subpackage('libpuma', exact=True) }}
     tests:
@@ -227,6 +237,45 @@ outputs:
         - LICENSE.txt
         - gui/src/Utilities/qcustomplot/GPL.txt
       summary: Desktop GUI for PuMA.
+      description: |
+        PuMA (Porous Microstructure Analysis) computes effective material properties
+        of porous media on 3D microstructures, imported from X-ray micro-CT or generated.
+        puma-gui is PuMA's desktop GUI, built on the C++ library.
+        Overview and citation: https://github.com/nasa/puma
+
+  # Everything PuMA, as "conda install puma" installed it before the split. The
+  # exact pins tie it to this build's library and GUI, so it follows their
+  # microarch levels the way the GUI follows libpuma's.
+  - package:
+      name: puma
+    requirements:
+      run:
+        - ${{ pin_subpackage('libpuma', exact=True) }}
+        - ${{ pin_subpackage('puma-gui', exact=True) }}
+        # The full install has always carried TexGen, which only the gpl build
+        # of pumapy has; Windows has only the permissive build.
+        - if: win
+          then: pumapy ==${{ version }}
+          else: pumapy ==${{ version }} gpl_*
+    tests:
+      - python:
+          imports:
+            - pumapy
+            - if: not win
+              then: TexGen.Core
+          pip_check: false
+      - script:
+          - if: unix
+            then: command -v pumaGUI && command -v pumaX_testing
+            else: where pumaGUI && where pumaX_testing
+    about:
+      license: ${{ "NASA-1.3 AND GPL-3.0-or-later" if win else "NASA-1.3 AND GPL-2.0-or-later AND GPL-3.0-or-later" }}
+      license_file:
+        - LICENSE.txt
+        - gui/src/Utilities/qcustomplot/GPL.txt
+        - if: not win
+          then: install/TexGen/LICENSE.txt
+      summary: PuMA with all its components, the C++ library, pumapy and the GUI.
 
 about:
   homepage: https://github.com/nasa/puma
@@ -249,7 +298,9 @@ about:
     tortuosity from the continuum to the rarefied regime; techniques to determine the local material orientation,
     as well as the mechanical properties (elasticity coefficient), and the permeability of a material.
     Some examples of microstructures that have been run in the past are shown in the pictures below,
-    together with PuMA's software architecture schematic.
+    together with PuMA's software architecture schematic. See the
+    [publications list](https://github.com/nasa/puma/blob/main/publications.md) for the papers
+    on PuMA and its numerical methods.
     <p align="center">
       <img src="https://github.com/nasa/puma/raw/main/doc/source/puma_description.png" width="100%"></img>
     </p>
@@ -278,7 +329,7 @@ about:
     }
     ```
   documentation: https://puma-nasa.readthedocs.io/
-  repository: https://gitlab.com/jcfergus/puma-dev
+  repository: https://github.com/nasa/puma
 
 extra:
   # The recipe is named puma-split because it produces several packages, so the
@@ -289,3 +340,4 @@ extra:
     - Tobias-Fischer
     - joseph-ferguson
     - EricAtORS
+    - serfriz

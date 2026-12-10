@@ -13,50 +13,14 @@ Package license: NASA-1.3
 
 Summary: PuMA C++ library.
 
-Development: https://gitlab.com/jcfergus/puma-dev
+Development: https://github.com/nasa/puma
 
 Documentation: https://puma-nasa.readthedocs.io/
 
-The Porous Microstructure Analysis (PuMA) software has been developed to
-compute effective material properties and perform material response simulations on
-digitized microstructures of porous media. PuMA is able to import digital three-dimensional
-images obtained from X-ray microtomography or to generate artificial microstructures
-that mimic real materials. PuMA also provides a module for interactive 3D visualizations.
-Version 3 includes modules to compute simple morphological properties such as porosity,
-volume fractions, pore diameter, and specific surface area. Additional capabilities include
-the determination of effective thermal and electrical conductivity (both radiative and solid conduction -
-including the ability to simulate local anisotropy for the latter); effective diffusivity and
-tortuosity from the continuum to the rarefied regime; techniques to determine the local material orientation,
-as well as the mechanical properties (elasticity coefficient), and the permeability of a material.
-Some examples of microstructures that have been run in the past are shown in the pictures below,
-together with PuMA's software architecture schematic.
-<p align="center">
-  <img src="https://github.com/nasa/puma/raw/main/doc/source/puma_description.png" width="100%"></img>
-</p>
-
-### Citing PuMA
-If you use PuMA in your research, please use the following BibTeX entries to cite it:
-
-```BibTeX
-@article{puma2021,
-  title={Update 3.0 to "PuMA: The Porous Microstructure Analysis software",(PII: S2352711018300281)},
-  author={Ferguson, Joseph C and Semeraro, Federico and Thornton, John M and Panerai, Francesco and Borner, Arnaud and Mansour, Nagi N},
-  journal={SoftwareX},
-  volume={15},
-  pages={100775},
-  year={2021},
-  publisher={Elsevier}
-}
-@article{puma2018,
-  title={PuMA: The porous microstructure analysis software},
-  author={Ferguson, Joseph C and Panerai, Francesco and Borner, Arnaud and Mansour, Nagi N},
-  journal={SoftwareX},
-  volume={7},
-  pages={81--87},
-  year={2018},
-  publisher={Elsevier}
-}
-```
+PuMA (Porous Microstructure Analysis) computes effective material properties
+of porous media on 3D microstructures, imported from X-ray micro-CT or generated.
+libpuma is PuMA's C++ library, with its headers and the pumaX_testing test program.
+Overview and citation: https://github.com/nasa/puma
 
 About puma
 ----------
@@ -65,9 +29,9 @@ Home: https://github.com/nasa/puma
 
 Package license: NASA-1.3 AND GPL-3.0-or-later
 
-Summary: Desktop GUI for PuMA.
+Summary: PuMA with all its components, the C++ library, pumapy and the GUI.
 
-Development: https://gitlab.com/jcfergus/puma-dev
+Development: https://github.com/nasa/puma
 
 Documentation: https://puma-nasa.readthedocs.io/
 
@@ -83,7 +47,9 @@ including the ability to simulate local anisotropy for the latter); effective di
 tortuosity from the continuum to the rarefied regime; techniques to determine the local material orientation,
 as well as the mechanical properties (elasticity coefficient), and the permeability of a material.
 Some examples of microstructures that have been run in the past are shown in the pictures below,
-together with PuMA's software architecture schematic.
+together with PuMA's software architecture schematic. See the
+[publications list](https://github.com/nasa/puma/blob/main/publications.md) for the papers
+on PuMA and its numerical methods.
 <p align="center">
   <img src="https://github.com/nasa/puma/raw/main/doc/source/puma_description.png" width="100%"></img>
 </p>
@@ -111,6 +77,24 @@ If you use PuMA in your research, please use the following BibTeX entries to cit
   publisher={Elsevier}
 }
 ```
+
+About puma-gui
+--------------
+
+Home: https://github.com/nasa/puma
+
+Package license: NASA-1.3 AND GPL-3.0-or-later
+
+Summary: Desktop GUI for PuMA.
+
+Development: https://github.com/nasa/puma
+
+Documentation: https://puma-nasa.readthedocs.io/
+
+PuMA (Porous Microstructure Analysis) computes effective material properties
+of porous media on 3D microstructures, imported from X-ray micro-CT or generated.
+puma-gui is PuMA's desktop GUI, built on the C++ library.
+Overview and citation: https://github.com/nasa/puma
 
 About pumapy
 ------------
@@ -121,50 +105,15 @@ Package license: NASA-1.3
 
 Summary: The pumapy python package.
 
-Development: https://gitlab.com/jcfergus/puma-dev
+Development: https://github.com/nasa/puma
 
 Documentation: https://puma-nasa.readthedocs.io/
 
-The Porous Microstructure Analysis (PuMA) software has been developed to
-compute effective material properties and perform material response simulations on
-digitized microstructures of porous media. PuMA is able to import digital three-dimensional
-images obtained from X-ray microtomography or to generate artificial microstructures
-that mimic real materials. PuMA also provides a module for interactive 3D visualizations.
-Version 3 includes modules to compute simple morphological properties such as porosity,
-volume fractions, pore diameter, and specific surface area. Additional capabilities include
-the determination of effective thermal and electrical conductivity (both radiative and solid conduction -
-including the ability to simulate local anisotropy for the latter); effective diffusivity and
-tortuosity from the continuum to the rarefied regime; techniques to determine the local material orientation,
-as well as the mechanical properties (elasticity coefficient), and the permeability of a material.
-Some examples of microstructures that have been run in the past are shown in the pictures below,
-together with PuMA's software architecture schematic.
-<p align="center">
-  <img src="https://github.com/nasa/puma/raw/main/doc/source/puma_description.png" width="100%"></img>
-</p>
-
-### Citing PuMA
-If you use PuMA in your research, please use the following BibTeX entries to cite it:
-
-```BibTeX
-@article{puma2021,
-  title={Update 3.0 to "PuMA: The Porous Microstructure Analysis software",(PII: S2352711018300281)},
-  author={Ferguson, Joseph C and Semeraro, Federico and Thornton, John M and Panerai, Francesco and Borner, Arnaud and Mansour, Nagi N},
-  journal={SoftwareX},
-  volume={15},
-  pages={100775},
-  year={2021},
-  publisher={Elsevier}
-}
-@article{puma2018,
-  title={PuMA: The porous microstructure analysis software},
-  author={Ferguson, Joseph C and Panerai, Francesco and Borner, Arnaud and Mansour, Nagi N},
-  journal={SoftwareX},
-  volume={7},
-  pages={81--87},
-  year={2018},
-  publisher={Elsevier}
-}
-```
+PuMA (Porous Microstructure Analysis) computes effective material properties
+of porous media on 3D microstructures, imported from X-ray micro-CT or generated.
+pumapy is PuMA's Python package, independent of the C++ library. On Linux and
+macOS its gpl build adds TexGen, for woven microstructures.
+Overview and citation: https://github.com/nasa/puma
 
 Current build status
 ====================
@@ -226,6 +175,7 @@ Current release info
 | --- | --- | --- | --- |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-libpuma-green.svg)](https://anaconda.org/conda-forge/libpuma) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/libpuma.svg)](https://anaconda.org/conda-forge/libpuma) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/libpuma.svg)](https://anaconda.org/conda-forge/libpuma) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/libpuma.svg)](https://anaconda.org/conda-forge/libpuma) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-puma-green.svg)](https://anaconda.org/conda-forge/puma) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/puma.svg)](https://anaconda.org/conda-forge/puma) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/puma.svg)](https://anaconda.org/conda-forge/puma) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/puma.svg)](https://anaconda.org/conda-forge/puma) |
+| [![Conda Recipe](https://img.shields.io/badge/recipe-puma--gui-green.svg)](https://anaconda.org/conda-forge/puma-gui) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/puma-gui.svg)](https://anaconda.org/conda-forge/puma-gui) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/puma-gui.svg)](https://anaconda.org/conda-forge/puma-gui) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/puma-gui.svg)](https://anaconda.org/conda-forge/puma-gui) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-pumapy-green.svg)](https://anaconda.org/conda-forge/pumapy) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/pumapy.svg)](https://anaconda.org/conda-forge/pumapy) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/pumapy.svg)](https://anaconda.org/conda-forge/pumapy) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/pumapy.svg)](https://anaconda.org/conda-forge/pumapy) |
 
 Installing puma
@@ -245,7 +195,7 @@ How to use
 <summary>With conda</summary>
 
 ```
-conda install libpuma puma pumapy
+conda install libpuma puma puma-gui pumapy
 ```
 
 </details>
@@ -254,7 +204,7 @@ conda install libpuma puma pumapy
 <summary>With mamba</summary>
 
 ```
-mamba install libpuma puma pumapy
+mamba install libpuma puma puma-gui pumapy
 ```
 
 </details>
@@ -264,9 +214,9 @@ mamba install libpuma puma pumapy
 
 ```
 # for adding to your local project
-pixi add libpuma puma pumapy
+pixi add libpuma puma puma-gui pumapy
 # for installing globally
-pixi global install libpuma puma pumapy
+pixi global install libpuma puma puma-gui pumapy
 ```
 
 </details>
@@ -389,4 +339,5 @@ Feedstock Maintainers
 * [@Tobias-Fischer](https://github.com/Tobias-Fischer/)
 * [@fedesemeraro](https://github.com/fedesemeraro/)
 * [@joseph-ferguson](https://github.com/joseph-ferguson/)
+* [@serfriz](https://github.com/serfriz/)
 
