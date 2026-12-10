@@ -1,8 +1,8 @@
 schema_version: 1
 
 context:
-  version: "3.2.2"
-  build: 6
+  version: "3.3.0"
+  build: 0
 
 recipe:
   name: puma-split
@@ -10,7 +10,7 @@ recipe:
 
 source:
   - url: https://github.com/nasa/puma/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 25308c057b36a7d394a58f3b16ede621ba739b5c504e51c069edc913f086ad7d
+    sha256: 3524b2b9f5eff84ba2207e72682f40fa4cb7fb4a835970ad26231d97973fd24a
     patches:
       # Cython's numpy.pxd dropped int_t, so the three .pyx files that declare
       # "ctypedef np.int_t DTYPE_t" no longer cythonize. intp_t is the indexing
