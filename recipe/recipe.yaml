@@ -49,13 +49,17 @@ outputs:
           then: make
           else: ninja
       host:
-        - eigen
+        # eigen-abi-devel takes its ABI profile from the microarch level in
+        # host, which has to be the one the build compiles for.
+        - if: unix and x86_64
+          then: x86_64-microarch-level ==${{ microarch_level }}
+        - eigen-abi-devel
         - fftw
         - libtiff
       run:
         # The installed headers include Eigen's, so programs built against the
-        # library need them too.
-        - ${{ pin_compatible('eigen', upper_bound='x') }}
+        # library need them too, with the ABI the library was built with.
+        - eigen-abi-devel
     tests:
       - script:
           - pumaX_testing 1
@@ -136,7 +140,6 @@ outputs:
         - numpy
       run:
         - python
-        - numpy >=1.23
         - scipy >=1.14,<2
         - scikit-image >=0.22
         - tifffile
@@ -195,12 +198,14 @@ outputs:
         - if: unix
           then: make
       host:
+        - if: unix and x86_64
+          then: x86_64-microarch-level ==${{ microarch_level }}
         - if: linux
           then:
             - xorg-libxfixes
             - libgl-devel
         - ${{ pin_subpackage('libpuma', exact=True) }}
-        - eigen
+        - eigen-abi-devel
         - fftw
         - libtiff
         - qt6-main
